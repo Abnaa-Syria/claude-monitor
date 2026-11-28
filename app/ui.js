@@ -1,20 +1,22 @@
 import Link from 'next/link';
 import { logout } from './actions';
 import { ThemeToggle, DailyChart } from './client';
-import { IconHome, IconUsers, IconFolder, IconChat, IconGear, IconLogout, IconInbox } from './icons';
-import { api, n, fmtNum, fmtTok, fmtCost, fmtAgo, fmtDate, fmtDayLabel, href, qs, initials, orgSlot, cleanTitle, isDevice, ENTRY } from '../lib/api';
+import { IconHome, IconUsers, IconFolder, IconChat, IconGear, IconLogout, IconInbox, IconReport, IconDevice } from './icons';
+import { api, n, fmtNum, fmtTok, fmtCost, fmtAgo, fmtDate, fmtDayLabel, href, qs, initials, orgSlot, cleanTitle, isDevice, deviceLabel, ENTRY } from '../lib/api';
 
 const NAV = [
   ['overview', '/', 'نظرة عامة', IconHome],
   ['developers', '/developers', 'المطوّرون', IconUsers],
   ['projects', '/projects', 'المشاريع', IconFolder],
   ['sessions', '/sessions', 'الجلسات', IconChat],
+  ['reports', '/reports', 'التقارير', IconReport],
+  ['devices', '/devices', 'الأجهزة', IconDevice],
 ];
 
 const RANGES = [['1', 'اليوم'], ['7', '7 أيام'], ['30', '30 يوم'], ['90', '90 يوم'], ['3650', 'الكل']];
 
 // ---------- Page frame: sidebar + sticky scope bar (org switcher + time range) ----------
-export async function Shell({ active, scope, path, extra = {}, showScope = true, children }) {
+export async function Shell({ active, scope, path, extra = {}, showScope = true, showRange = true, children }) {
   const meta = await api('/api/meta');
   const orgs = meta?.orgs || [];
   return (
@@ -49,13 +51,13 @@ export async function Shell({ active, scope, path, extra = {}, showScope = true,
                   </Link>
                 ))}
               </div>
-              <div className="scope">
+              {showRange && <div className="scope">
                 <div className="seg" aria-label="الفترة">
                   {RANGES.map(([d, label]) => (
                     <Link key={d} className={scope.days === d ? 'on' : ''} href={path + qs({ ...extra, org: scope.org, days: d === '30' ? '' : d })}>{label}</Link>
                   ))}
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         )}
@@ -111,13 +113,14 @@ export const OrgTag = ({ id, name }) => name ? <span className="pill"><i classNa
 export function Who({ user, name, email, scope, sub }) {
   const label = name || user;
   const device = isDevice(user) && (!name || name === user);
+  const subText = sub || (email && email !== label ? email : (name && name !== user && !String(user).startsWith('person:') ? user : null));
   return (
     <Link className="who" href={href('/developer', scope, { user })}>
       <span className={`avatar${device ? ' unknown' : ''}`}>{device ? '?' : initials(label)}</span>
       <span style={{ minWidth: 0 }}>
         <div className="who-name ltr" dir="auto">{label}</div>
         {device ? <div className="who-sub">حساب غير معروف بعد · جهاز</div>
-          : (sub || (name && name !== user && (email || user))) && <div className="who-sub ltr">{sub || email || user}</div>}
+          : subText && <div className="who-sub ltr">{subText}</div>}
       </span>
     </Link>
   );
@@ -318,4 +321,43 @@ export function Daily({ daily, scope, orgs, height }) {
 export function Cost({ row }) {
   if (!n(row.requests)) return <span className="faint" title="لم تصل بيانات التكلفة من هذا الجهاز بعد">—</span>;
   return <b className="num">{fmtCost(row.cost_usd)}</b>;
+}
+
+// Machine a session ran on, with its owner's name when one was assigned on the Devices page.
+export function DeviceTag({ d, scope, link = true }) {
+  if (!d || (!d.host && !d.os_user)) return <span className="faint">—</span>;
+  const key = `${d.host || ''}|${d.os_user || ''}`;
+  const body = <><span className="ltr">{deviceLabel(d)}</span>{(d.person || d.device_person) && <b>· {d.person || d.device_person}</b>}</>;
+  return link
+    ? <Link className="pill device" href={href('/reports', scope || {}, { device: key })} title="تقرير هذا الجهاز">{body}</Link>
+    : <span className="pill device">{body}</span>;
+}
+
+// Who worked on what, from which machine and account (developer × device × account × project).
+export function BreakdownTable({ rows, scope, hideUser, hideProject }) {
+  if (!rows?.length) return <Empty />;
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead><tr>
+          {!hideUser && <th>المطوّر</th>}{!hideProject && <th>المشروع</th>}<th>الجهاز</th><th>الحساب</th>
+          <th className="n">الجلسات</th><th className="n">الرسائل</th><th className="n">التكلفة</th><th>آخر نشاط</th>
+        </tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.k}>
+              {!hideUser && <td><Who user={r.user} name={r.user_name} email={r.user_email} scope={scope} /></td>}
+              {!hideProject && <td><ProjectTag name={r.project} scope={scope} /></td>}
+              <td><DeviceTag d={r} scope={scope} /></td>
+              <td className="muted ltr">{r.user_email || '—'}</td>
+              <td className="n num">{fmtNum(r.sessions)}</td>
+              <td className="n num">{fmtNum(r.prompts)}</td>
+              <td className="n num"><Cost row={r} /></td>
+              <td className="faint">{fmtAgo(r.last_activity)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }

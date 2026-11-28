@@ -141,3 +141,13 @@ export function DailyChart({ days, series, height = 240 }) {
     </div>
   );
 }
+
+// ---------- Print / save as PDF: open every collapsed section first so nothing is hidden on paper ----------
+export function PrintButton({ label = 'طباعة / PDF', icon = null }) {
+  return (
+    <button type="button" className="btn" onClick={() => {
+      document.querySelectorAll('details').forEach(d => { d.open = true; });
+      setTimeout(() => window.print(), 50);
+    }}>{icon}{label}</button>
+  );
+}

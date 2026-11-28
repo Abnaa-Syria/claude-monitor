@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { api, n, qs, href, scopeOf, fmtNum, fmtTok, fmtCost, fmtAgo, initials } from '../../lib/api';
-import { Shell, PageHead, Card, Kpi, Daily, SessionsTable, ProjectsTable, ModelsList } from '../ui';
-import { IconDollar, IconBolt, IconChat, IconFolder, IconGear } from '../icons';
+import { Shell, Card, Kpi, Daily, SessionsTable, BreakdownTable, DeviceTag, ModelsList } from '../ui';
+import { IconDollar, IconBolt, IconChat, IconFolder, IconGear, IconReport } from '../icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +15,8 @@ export default async function Developer({ searchParams }) {
   const info = d?.users?.[0];
   const name = info?.user_name || user;
   const t = d?.totals;
+  const devices = [...new Map((d?.breakdown || []).map(r => [`${r.host || ''}|${r.os_user || ''}`, r])).values()];
+  const accounts = [...new Set((d?.breakdown || []).map(r => r.user_email).filter(Boolean))];
 
   return (
     <Shell active="developers" scope={scope} path="/developer" extra={{ user }}>
@@ -24,10 +26,18 @@ export default async function Developer({ searchParams }) {
           <div style={{ minWidth: 0 }}>
             <div className="crumbs"><Link href={href('/developers', scope)}>المطوّرون</Link><span>/</span></div>
             <h1 className="ltr" dir="auto">{name}</h1>
-            <div className="sub ltr" dir="auto">{info?.user_email && info.user_email !== name ? info.user_email : user}{info?.orgs ? ` · ${info.orgs}` : ''}</div>
+            <div className="sub">{info?.orgs || ''}</div>
+            <div className="report-tags" style={{ marginTop: 8 }}>
+              {accounts.map(a => <span key={a} className="pill ltr">{a}</span>)}
+              {devices.map(x => <DeviceTag key={`${x.host}|${x.os_user}`} d={x} scope={scope} />)}
+            </div>
           </div>
         </div>
-        {info?.user_email && <Link className="btn" href="/settings#people"><IconGear />تعديل الاسم</Link>}
+        <div className="toolbar">
+          <Link className="btn primary" href={href('/reports', { org: scope.org }, { user })}><IconReport />تقرير العمل</Link>
+          {String(user).startsWith('person:') ? <Link className="btn" href="/devices"><IconGear />الأجهزة</Link>
+            : info?.user_email && <Link className="btn" href="/settings#people"><IconGear />تعديل الاسم</Link>}
+        </div>
       </div>
 
       {!d ? <Card><div className="empty">لا يوجد نشاط لهذا المطوّر في الفترة المحددة</div></Card> : (
@@ -42,7 +52,7 @@ export default async function Developer({ searchParams }) {
             <Card title="الاستهلاك اليومي"><Daily daily={d.daily} scope={scope} orgs={meta.orgs} height={200} /></Card>
             <Card title="الموديلات"><ModelsList rows={d.models} /></Card>
           </div>
-          <Card title="المشاريع" pad={false}><ProjectsTable rows={d.projects} scope={scope} /></Card>
+          <Card title="المشاريع التي اشتغل عليها" hint="كل مشروع مع الجهاز والحساب الذي فُتح منه" pad={false}><BreakdownTable rows={d.breakdown} scope={scope} hideUser /></Card>
           <Card title="الجلسات" hint={`${fmtNum(d.sessions.length)} جلسة`} pad={false}>
             <SessionsTable rows={d.sessions} scope={scope} hideUser />
           </Card>

@@ -57,3 +57,9 @@ export async function deleteSession(formData) {
   await apiPost(`/api/sessions/${id}/delete`, {});
   redirect('/sessions');
 }
+
+export async function setDevicePerson(formData) {
+  await requireAuth();
+  await apiPost('/api/devices', { host: formData.get('host'), os_user: formData.get('os_user'), person: formData.get('person') });
+  revalidatePath('/', 'layout');
+}

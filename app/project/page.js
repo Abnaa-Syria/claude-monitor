@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { api, n, qs, href, scopeOf, fmtNum, fmtTok, fmtCost, fmtAgo } from '../../lib/api';
-import { Shell, PageHead, Card, Kpi, Daily, SessionsTable, DevelopersTable, ModelsList } from '../ui';
-import { IconDollar, IconBolt, IconChat, IconUsers } from '../icons';
+import { Shell, PageHead, Card, Kpi, Daily, SessionsTable, BreakdownTable, ModelsList } from '../ui';
+import { IconDollar, IconBolt, IconChat, IconUsers, IconReport } from '../icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +19,8 @@ export default async function Project({ searchParams }) {
   return (
     <Shell active="projects" scope={scope} path="/project" extra={{ name }}>
       <PageHead crumbs={<><Link href={href('/projects', scope)}>المشاريع</Link><span>/</span></>} title={<span className="ltr">{name}</span>}
-        sub={<span className="ltr">{dirs.slice(0, 2).join(' · ')}{branches.length ? ` · branches: ${branches.slice(0, 4).join(', ')}` : ''}</span>} />
+        sub={<span className="ltr">{dirs.slice(0, 2).join(' · ')}{branches.length ? ` · branches: ${branches.slice(0, 4).join(', ')}` : ''}</span>}
+        actions={<Link className="btn primary" href={href('/reports', { org: scope.org }, { project: name })}><IconReport />تقرير العمل</Link>} />
       {!d ? <Card><div className="empty">لا يوجد نشاط على هذا المشروع في الفترة المحددة</div></Card> : (
         <>
           <div className="kpis">
@@ -32,7 +33,7 @@ export default async function Project({ searchParams }) {
             <Card title="الاستهلاك اليومي"><Daily daily={d.daily} scope={scope} orgs={meta.orgs} height={200} /></Card>
             <Card title="الموديلات"><ModelsList rows={d.models} /></Card>
           </div>
-          <Card title="المطوّرون على المشروع" pad={false}><DevelopersTable rows={d.users} scope={scope} /></Card>
+          <Card title="من اشتغل على المشروع ومن أي جهاز" pad={false}><BreakdownTable rows={d.breakdown} scope={scope} hideProject /></Card>
           <Card title="الجلسات" pad={false}><SessionsTable rows={d.sessions} scope={scope} hideProject /></Card>
         </>
       )}

@@ -189,7 +189,7 @@ export default async function SessionPage({ params, searchParams }) {
               <div className="fact"><span className="k">المشروع</span><span className="v"><ProjectTag name={s.project_name} scope={scope} /></span></div>
               {s.git_branch && <div className="fact"><span className="k">الفرع</span><span className="v ltr"><IconBranch style={{ width: 14, verticalAlign: -2 }} /> {s.git_branch}</span></div>}
               <div className="fact"><span className="k">المسار</span><span className="v ltr faint" style={{ fontSize: 12 }}>{s.project_dir || '—'}</span></div>
-              <div className="fact"><span className="k">الجهاز</span><span className="v ltr">{[s.os_user, s.host].filter(Boolean).join(' @ ') || '—'}</span></div>
+              <div className="fact"><span className="k">الجهاز</span><span className="v"><span className="ltr">{[s.os_user, s.host].filter(Boolean).join(' @ ') || '—'}</span>{s.device_person && <b> · {s.device_person}</b>}</span></div>
               <div className="fact"><span className="k">التكلفة</span><span className="v"><b className="num" style={{ fontSize: 18 }}>{fmtCost(s.cost_usd)}</b></span></div>
               <div className="fact"><span className="k">Tokens</span><span className="v"><span className="num">{fmtTok(s.input_tokens)}</span> إدخال · <span className="num">{fmtTok(s.output_tokens)}</span> إخراج</span></div>
               <div className="fact"><span className="k">Cache</span><span className="v num">{fmtTok(n(s.cache_read_tokens) + n(s.cache_creation_tokens))}</span></div>

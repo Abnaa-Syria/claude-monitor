@@ -22,3 +22,6 @@ export const IconBranch = p => <I {...p}><circle cx="6" cy="5" r="2" /><circle c
 export const IconInbox = p => <I {...p}><path d="M3 13h5l1.5 3h5L16 13h5" /><path d="M5 5h14l2 8v6H3v-6z" /></I>;
 export const IconChip = p => <I {...p}><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /></I>;
 export const IconArrow = p => <I {...p} d="M15 6l-6 6 6 6" />;
+export const IconReport = p => <I {...p}><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h6" /></I>;
+export const IconDevice = p => <I {...p}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></I>;
+export const IconPrint = p => <I {...p}><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></I>;

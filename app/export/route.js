@@ -1,4 +1,4 @@
-import { api, n, qs, cleanTitle } from '../../lib/api';
+import { api, n, qs, cleanTitle, deviceLabel, relPath } from '../../lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,24 @@ export async function GET(req) {
   const base = { days: p.get('days') || '30', org: p.get('org') || '' };
   const type = p.get('type');
   let body;
+  if (type === 'report') {
+    const f = Object.fromEntries(['from', 'to', 'org', 'user', 'account', 'device', 'project'].map(k => [k, p.get(k) || '']));
+    const r = await api(`/api/report${qs(f)}`);
+    const rows = [];
+    for (const d of r.developers) for (const pr of d.projects) {
+      const devs = Object.fromEntries(pr.devices.map(x => [x.key, x]));
+      const files = pr.files.map(fl => relPath(fl.path, pr.dirs));
+      for (const s of pr.sessions) rows.push([
+        d.name, s.account, deviceLabel(devs[s.device]), devs[s.device]?.person || '', s.org_name, pr.name === '(unknown)' ? '' : pr.name,
+        cleanTitle(s.title), s.git_branch, s.started_at, s.last_activity, s.prompts, s.edits, s.commands, n(s.cost_usd).toFixed(4),
+        pr.active_minutes, files.slice(0, 30).join(' | '),
+      ]);
+    }
+    body = csv(['المطور', 'الحساب', 'الجهاز', 'صاحب الجهاز', 'المنظمة', 'المشروع', 'عنوان الجلسة', 'branch', 'البداية UTC', 'آخر نشاط UTC',
+      'الرسائل', 'تعديلات الملفات', 'الأوامر', 'التكلفة USD', 'دقائق العمل على المشروع', 'الملفات المعدلة في المشروع'], rows);
+    const name = `claude-report-${f.from || 'today'}_${f.to || ''}.csv`;
+    return new Response(body, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"` } });
+  }
   if (type === 'developers' || type === 'projects') {
     const ov = await api(`/api/overview${qs(base)}`);
     body = type === 'developers'

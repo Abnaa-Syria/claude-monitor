@@ -149,7 +149,7 @@ function DeveloperReport({ d, scope, link, multiDay }) {
 function ProjectReport({ p, scope, multiDevice }) {
   const devices = Object.fromEntries(p.devices.map(x => [x.key, x]));
   return (
-    <details className="report-proj" open>
+    <details className="report-proj">
       <summary>
         <span className="report-proj-name">{p.name === '(unknown)' ? <span className="faint">بدون مشروع</span> : <ProjectTag name={p.name} scope={scope} />}</span>
         <span className="report-proj-meta">

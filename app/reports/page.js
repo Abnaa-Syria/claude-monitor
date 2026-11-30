@@ -6,6 +6,8 @@ import { IconDollar, IconChat, IconUsers, IconFolder, IconDownload, IconPrint, I
 
 export const dynamic = 'force-dynamic';
 
+// Durations are Arabic text ("11 س 16 د"); keep them right-to-left even inside number (LTR) cells.
+const Dur = ({ m }) => <bdi dir="rtl" style={{ direction: 'rtl' }}>{fmtMinutes(m)}</bdi>;
 const FILTERS = ['user', 'account', 'device', 'project'];
 const cairoToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 const shift = (day, d) => new Date(Date.parse(day + 'T12:00:00Z') + d * 86400000).toISOString().slice(0, 10);
@@ -92,7 +94,7 @@ export default async function Reports({ searchParams }) {
       </form>
 
       <div className="kpis">
-        <Kpi hero icon={IconBolt} label="وقت العمل التقريبي" value={fmtMinutes(t.active_minutes)} note="مجموع فترات النشاط المتواصل" />
+        <Kpi hero icon={IconBolt} label="وقت العمل التقريبي" value={<Dur m={t.active_minutes} />} note="مجموع فترات النشاط المتواصل" />
         <Kpi icon={IconUsers} label="المطوّرون" value={fmtNum(t.developers)} note={<><span className="num">{fmtNum(t.projects)}</span> مشروع</>} />
         <Kpi icon={IconChat} label="الرسائل" value={fmtNum(t.prompts)} note={<><span className="num">{fmtNum(t.sessions)}</span> جلسة</>} />
         <Kpi icon={IconFolder} label="تعديلات على الملفات" value={fmtNum(t.edits)} note={<><span className="num">{fmtNum(t.commands)}</span> أمر منفّذ</>} />
@@ -119,7 +121,7 @@ function DeveloperReport({ d, scope, link, multiDay }) {
           </div>
         </div>
         <div className="report-stats">
-          <div><b className="num">{fmtMinutes(d.active_minutes)}</b><span>وقت العمل</span></div>
+          <div><b className="num">{<Dur m={d.active_minutes} />}</b><span>وقت العمل</span></div>
           <div><b className="num">{fmtNum(d.projects.length)}</b><span>مشروع</span></div>
           <div><b className="num">{fmtNum(d.prompts)}</b><span>رسالة</span></div>
           <div><b className="num">{fmtNum(d.edits)}</b><span>تعديل ملف</span></div>
@@ -132,7 +134,7 @@ function DeveloperReport({ d, scope, link, multiDay }) {
         <div className="report-days">
           {d.days.map(day => (
             <details key={day.day} className="day-chip">
-              <summary><b>{fmtDayLabel(day.day)}</b> <span className="num">{fmtMinutes(day.active_minutes)}</span> · {fmtNum(day.sessions.length)} جلسة</summary>
+              <summary><b><bdi dir="ltr">{fmtDayLabel(day.day)}</bdi></b> · <Dur m={day.active_minutes} /> · <bdi>{fmtNum(day.sessions.length)} جلسة</bdi></summary>
               <ul>{day.sessions.map(s => <li key={s.session_id}><Link href={`/sessions/${s.session_id}`} dir="auto">{cleanTitle(s.title) || 'جلسة بدون عنوان'}</Link> <span className="faint ltr">{s.project}</span></li>)}</ul>
             </details>
           ))}
@@ -153,7 +155,7 @@ function ProjectReport({ p, scope, multiDevice }) {
       <summary>
         <span className="report-proj-name">{p.name === '(unknown)' ? <span className="faint">بدون مشروع</span> : <ProjectTag name={p.name} scope={scope} />}</span>
         <span className="report-proj-meta">
-          <span><b className="num">{fmtMinutes(p.active_minutes)}</b></span>
+          <span><b className="num">{<Dur m={p.active_minutes} />}</b></span>
           <span><b className="num">{fmtNum(p.sessions.length)}</b> جلسة</span>
           <span><b className="num">{fmtNum(p.prompts)}</b> رسالة</span>
           <span><b className="num">{fmtNum(p.edits)}</b> تعديل في <b className="num">{fmtNum(p.files.length)}</b> ملف</span>

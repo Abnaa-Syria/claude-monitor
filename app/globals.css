@@ -396,3 +396,4 @@ a.pill.device:hover { filter: brightness(.95); }
   .report-dev:first-of-type { break-before: auto; }
   a { color: inherit !important; }
 }
+.session-sub { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; }

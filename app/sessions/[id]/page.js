@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { api, n, fmtNum, fmtTok, fmtCost, fmtDate, fmtTime, scopeOf, splitPrompt, cleanTitle, initials, ENTRY } from '../../../lib/api';
-import { Shell, PageHead, Card, Who, ProjectTag, OrgTag, DeviceTag, ModelsList } from '../../ui';
+import { Shell, PageHead, Card, Who, ProjectTag, OrgTag, ModelsList } from '../../ui';
 import { ConfirmSubmit } from '../../client';
 import { deleteSession } from '../../actions';
 import { IconTrash, IconBranch } from '../../icons';
@@ -94,7 +94,7 @@ function UserMsg({ item, who }) {
     <div className="msg">
       <span className="avatar">{initials(who)}</span>
       <div className="bubble">
-        <div className="meta"><b dir="auto">{who || 'المطوّر'}</b><span className="num">#{item.n}</span><span className="num">{fmtDate(item.ts)}</span></div>
+        <div className="meta"><b>المطوّر</b><span className="num">#{item.n}</span><span className="num">{fmtDate(item.ts)}</span></div>
         {ctx.map((c, j) => (
           <details className="ctx" key={j}>
             <summary><span>📎</span><span className="ltr">{c.label}</span><span className="faint">· سياق من المحرر</span></summary>
@@ -152,13 +152,7 @@ export default async function SessionPage({ params, searchParams }) {
   return (
     <Shell active="sessions" scope={scope} path="/sessions" showScope={false}>
       <PageHead crumbs={<><Link href="/sessions">الجلسات</Link><span>/</span></>} title={title}
-        sub={<div className="session-sub">
-          <Who user={s.user} name={s.user_name} email={s.user_email} scope={scope} />
-          <ProjectTag name={s.project_name} scope={scope} />
-          <DeviceTag d={s} scope={scope} />
-          <OrgTag id={s.org_id} name={s.org_name} />
-          <span className="faint"><bdi>{ENTRY[s.entrypoint] || s.entrypoint || 'Claude Code'}</bdi> · <bdi dir="ltr">{fmtDate(s.started_at)} → {fmtDate(s.last_activity)}</bdi></span>
-        </div>}
+        sub={`${ENTRY[s.entrypoint] || s.entrypoint || 'Claude Code'} · ${fmtDate(s.started_at)} ← ${fmtDate(s.last_activity)}`}
         actions={
           <form action={deleteSession}>
             <input type="hidden" name="id" value={s.session_id} />
